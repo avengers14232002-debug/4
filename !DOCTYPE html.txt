@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>妖怪RPG</title>
+<script src="https://cdn.jsdelivr.net/npm/phaser@3/dist/phaser.js"></script>
+</head>
+<body>
+
+<script>
+const config = {
+  type: Phaser.AUTO,
+  width: 800,
+  height: 600,
+  scene: { create: create }
+};
+
+const game = new Phaser.Game(config);
+
+let playerHP = 100;
+let enemy;
+let enemyHP;
+
+const yokaiList = [
+  {name:"河童", hp:80},
+  {name:"鬼", hp:120},
+  {name:"雪女", hp:70},
+  {name:"天狗", hp:90},
+  {name:"ぬりかべ", hp:150},
+  {name:"一反木綿", hp:60},
+  {name:"からかさ", hp:75},
+  {name:"座敷童子", hp:65},
+  {name:"ろくろ首", hp:85},
+  {name:"狐", hp:95},
+  {name:"のっぺらぼう", hp:80},
+  {name:"牛鬼", hp:130},
+  {name:"大天狗", hp:140},
+  {name:"がしゃどくろ", hp:160},
+  {name:"アマビエ", hp:70},
+  {name:"件", hp:90},
+  {name:"海坊主", hp:150},
+  {name:"土蜘蛛", hp:110},
+  {name:"化け狸", hp:85},
+  {name:"鬼火", hp:60}
+];
+
+function create() {
+  startBattle(this);
+}
+
+function startBattle(scene) {
+  let random = yokaiList[Math.floor(Math.random()*yokaiList.length)];
+  enemy = random.name;
+  enemyHP = random.hp;
+
+  scene.add.text(300, 100, "敵：" + enemy, {fontSize:"32px"});
+  scene.add.text(300, 150, "敵HP：" + enemyHP, {fontSize:"24px"});
+
+  createButton(scene, "ひっかく", 100, 500, 10);
+  createButton(scene, "炎の息", 250, 500, 20);
+  createButton(scene, "回復", 400, 500, -20);
+  createButton(scene, "浄化", 550, 500, 30);
+}
+
+function createButton(scene, text, x, y, power) {
+  let btn = scene.add.text(x, y, text, {
+    fontSize: "20px",
+    backgroundColor: "#000",
+    color: "#fff"
+  }).setPadding(10).setInteractive();
+
+  btn.on("pointerdown", () => {
+    attack(scene, power);
+  });
+}
+
+function attack(scene, power) {
+  if (power < 0) {
+    playerHP -= power;
+    console.log("回復した！HP:", playerHP);
+  } else {
+    enemyHP -= power;
+    console.log(power + "ダメージ！");
+  }
+
+  scene.children.removeAll();
+  scene.add.text(300, 100, "敵：" + enemy, {fontSize:"32px"});
+  scene.add.text(300, 150, "敵HP：" + enemyHP, {fontSize:"24px"});
+  scene.add.text(50, 50, "自分HP：" + playerHP, {fontSize:"24px"});
+
+  if (enemyHP <= 0) {
+    scene.add.text(300, 300, "勝利！浄化した！", {fontSize:"32px"});
+    return;
+  }
+
+  createButton(scene, "ひっかく", 100, 500, 10);
+  createButton(scene, "炎の息", 250, 500, 20);
+  createButton(scene, "回復", 400, 500, -20);
+  createButton(scene, "浄化", 550, 500, 30);
+}
+</script>
+
+</body>
+</html>
